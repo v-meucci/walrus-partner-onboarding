@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Walrus · Partner Onboarding</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #141a23;
+      --surface2: #1c2535;
+      --border: #263045;
+      --teal: #00d4b8;
+      --teal-dim: #00a89040;
+      --blue: #3b82f6;
+      --text: #e2e8f0;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --orange: #f97316;
+      --radius: 10px;
+      --shadow: 0 4px 24px #00000060;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── Auth Screen ── */
+    #auth-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .auth-logo .logo-mark {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--teal), #0077cc);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .auth-logo span {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .auth-logo .dot { color: var(--teal); }
+
+    .auth-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .auth-card p { color: var(--text-dim); margin-bottom: 24px; font-size: 13px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus { border-color: var(--teal); }
+
+    .tabs { display: flex; gap: 2px; background: var(--bg); border-radius: 8px; padding: 3px; margin-bottom: 20px; }
+    .tab {
+      flex: 1; padding: 8px; text-align: center; border-radius: 6px;
+      font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text-muted);
+      transition: all 0.15s; border: none; background: none;
+    }
+    .tab.active { background: var(--surface2); color: var(--text); }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 18px; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer; border: none; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--teal); color: #0b0f14; width: 100%; justify-content: center; }
+    .btn-primary:hover { background: #00efcc; }
+    .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+    .btn-danger { background: #ef444420; color: var(--red); border: 1px solid #ef444430; }
+    .btn-danger:hover { background: #ef444430; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    .hint { font-size: 11px; color: var(--text-muted); margin-top: 5px; }
+    .hint a { color: var(--teal); text-decoration: none; }
+
+    .auth-divider { text-align: center; color: var(--text-muted); font-size: 12px; margin: 12px 0; }
+
+    /* ── App ── */
+    #app { display: none; flex-direction: column; min-height: 100vh; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex; align-items: center; gap: 16px;
+      height: 56px; position: sticky; top: 0; z-index: 100;
+    }
+
+    .topbar-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+    .topbar-logo .logo-mark { width: 28px; height: 28px; background: linear-gradient(135deg, var(--teal), #0077cc); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+    .topbar-title { flex: 1; font-size: 13px; color: var(--text-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .topbar-title strong { color: var(--text); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .save-indicator {
+      font-size: 11px; color: var(--text-muted);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+    .save-dot.saving { background: var(--yellow); animation: pulse 1s infinite; }
+    .save-dot.saved { background: var(--green); }
+    .save-dot.error { background: var(--red); }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* ── Main content ── */
+    .main { max-width: 900px; margin: 0 auto; padding: 32px 24px 80px; width: 100%; }
+
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+    .page-header .meta { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .page-header .meta-item { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+
+    .editable-title { background: none; border: none; color: inherit; font: inherit; width: 100%; cursor: text; outline: none; }
+    .editable-title:hover { background: var(--surface2); border-radius: 4px; }
+    .editable-title:focus { background: var(--surface2); border-radius: 4px; padding: 0 4px; }
+
+    /* ── Sections ── */
+    .section { margin-bottom: 24px; }
+
+    .section-header {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius) var(--radius) 0 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .section.collapsed .section-header { border-radius: var(--radius); }
+
+    .section-num {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: var(--teal-dim); color: var(--teal);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+
+    .section-title { font-size: 14px; font-weight: 600; flex: 1; }
+    .section-chevron { color: var(--text-muted); transition: transform 0.2s; font-size: 12px; }
+    .section.collapsed .section-chevron { transform: rotate(-90deg); }
+
+    .section-body {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+      padding: 16px;
+      overflow: hidden;
+    }
+    .section.collapsed .section-body { display: none; }
+
+    /* ── Tables ── */
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th {
+      text-align: left; font-size: 11px; font-weight: 600;
+      color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+      padding: 6px 10px; border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 4px 6px; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--surface2); }
+
+    .cell-input {
+      background: none; border: none; color: var(--text);
+      font: inherit; width: 100%; padding: 4px;
+      border-radius: 4px; outline: none;
+    }
+    .cell-input:hover { background: var(--surface2); }
+    .cell-input:focus { background: var(--bg); border: 1px solid var(--border); }
+    .cell-input::placeholder { color: var(--text-muted); font-style: italic; }
+
+    /* ── KV fields (partner overview) ── */
+    .kv-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 1px; background: var(--border); border-radius: 8px; overflow: hidden; }
+    .kv-key { background: var(--surface2); padding: 10px 14px; font-size: 12px; font-weight: 600; color: var(--text-dim); display: flex; align-items: center; }
+    .kv-val { background: var(--surface); padding: 6px 10px; display: flex; align-items: center; }
+    .kv-input { background: none; border: none; color: var(--text); font: inherit; width: 100%; padding: 4px; border-radius: 4px; outline: none; }
+    .kv-input:hover { background: var(--surface2); }
+    .kv-input:focus { background: var(--bg); border: 1px solid var(--border); }
+    .kv-input::placeholder { color: var(--text-muted); font-style: italic; }
+
+    /* ── Checkboxes ── */
+    .check-wrap {
+      display: flex; align-items: center; justify-content: center;
+    }
+    .check {
+      width: 18px; height: 18px; border: 2px solid var(--border);
+      border-radius: 4px; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+      transition: all 0.15s; background: var(--bg);
+    }
+    .check.checked { background: var(--teal); border-color: var(--teal); }
+    .check.checked::after { content: "✓"; font-size: 11px; color: #0b0f14; font-weight: 700; }
+
+    /* ── Status badges ── */
+    .status-select {
+      appearance: none; background: none; border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 8px; font: inherit; font-size: 12px;
+      cursor: pointer; outline: none; color: var(--text);
+    }
+    .status-select:focus { border-color: var(--teal); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .badge-todo { background: #1e293b; color: var(--text-muted); }
+    .badge-progress { background: #1e3a5f; color: var(--blue); }
+    .badge-done { background: #14532d; color: var(--green); }
+    .badge-blocked { background: #450a0a; color: var(--red); }
+    .badge-pending { background: #422006; color: var(--orange); }
+
+    /* ── Notes ── */
+    .notes-area {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; color: var(--text);
+      font: inherit; resize: vertical; min-height: 120px; outline: none;
+      transition: border-color 0.15s;
+    }
+    .notes-area:focus { border-color: var(--teal); }
+    .notes-area::placeholder { color: var(--text-muted); }
+
+    /* ── Row actions ── */
+    .row-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.1s; }
+    tr:hover .row-actions { opacity: 1; }
+    .row-del { width: 22px; height: 22px; border-radius: 4px; border: none; background: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .row-del:hover { background: #ef444420; color: var(--red); }
+
+    .add-row-btn {
+      display: flex; align-items: center; gap: 6px;
+      color: var(--teal); font-size: 12px; font-weight: 500;
+      background: none; border: none; cursor: pointer;
+      padding: 8px 6px; margin-top: 4px;
+    }
+    .add-row-btn:hover { opacity: 0.8; }
+
+    /* ── Progress bar ── */
+    .progress-wrap { margin-bottom: 16px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .progress-bar { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--teal), var(--blue)); border-radius: 3px; transition: width 0.4s ease; }
+
+    /* ── Gist info banner ── */
+    .gist-banner {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 12px; color: var(--text-dim); margin-bottom: 24px;
+    }
+    .gist-banner strong { color: var(--text); }
+    .gist-link { color: var(--teal); text-decoration: none; font-family: monospace; }
+    .gist-link:hover { text-decoration: underline; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 16px;
+      font-size: 13px; color: var(--text);
+      box-shadow: var(--shadow); opacity: 0;
+      transform: translateY(8px); transition: all 0.2s;
+      pointer-events: none; z-index: 9999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── Mobile ── */
+    @media (max-width: 600px) {
+      .topbar { padding: 0 16px; }
+      .main { padding: 20px 16px 60px; }
+      .kv-grid { grid-template-columns: 1fr; }
+      .topbar-title { display: none; }
+      .auth-card { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ AUTH SCREEN ═══ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-mark">🦭</div>
+      <span>Walrus<span class="dot">.</span>Partners</span>
+    </div>
+    <h2>Partner Onboarding</h2>
+    <p>Track onboarding end-to-end — from first contact through activation, milestones, and GTM.</p>
+
+    <div class="form-group">
+      <label>GitHub Personal Access Token</label>
+      <input type="password" id="pat-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+      <div class="hint">
+        Needs <code>gist</code> scope.
+        <a href="https://github.com/settings/tokens/new?scopes=gist&description=Walrus+Partner+Onboarding" target="_blank">Create one here →</a>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-new" onclick="switchTab('new')">New Onboarding</button>
+      <button class="tab" id="tab-load" onclick="switchTab('load')">Load Existing</button>
+    </div>
+
+    <div id="panel-new">
+      <div class="form-group">
+        <label>Partner Name</label>
+        <input type="text" id="partner-name-input" placeholder="e.g. Acme Protocol" />
+      </div>
+      <button class="btn btn-primary" onclick="createNew()">Create Onboarding →</button>
+    </div>
+
+    <div id="panel-load" style="display:none">
+      <div class="form-group">
+        <label>Gist ID</label>
+        <input type="text" id="gist-id-input" placeholder="e.g. a1b2c3d4e5f6..." />
+        <div class="hint">The ID from a previously created onboarding. You can view without a token (read-only).</div>
+      </div>
+      <button class="btn btn-primary" onclick="loadExisting()">Load Onboarding →</button>
+      <div class="auth-divider">or</div>
+      <button class="btn btn-ghost" style="width:100%; justify-content:center" onclick="loadReadOnly()">View Read-Only (no token needed)</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ APP ═══ -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-mark">🦭</div>
+      <span>Walrus</span>
+    </div>
+    <div class="topbar-title" id="topbar-title"></div>
+    <div class="topbar-actions">
+      <div class="save-indicator">
+        <div class="save-dot" id="save-dot"></div>
+        <span id="save-label">Saved</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="copyShareLink()">🔗 Share</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportJSON()">⬇ Export</button>
+      <button class="btn btn-ghost btn-sm" onclick="logout()" title="Logout">✕</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- Gist banner -->
+    <div class="gist-banner" id="gist-banner" style="display:none">
+      <span>💾</span>
+      <span>Saved to Gist: <a class="gist-link" id="gist-link" href="#" target="_blank"></a></span>
+      <span style="flex:1"></span>
+      <span id="readonly-badge" style="display:none;color:var(--orange)">👁 Read-only</span>
+    </div>
+
+    <!-- Page header -->
+    <div class="page-header">
+      <h1><input class="editable-title" id="doc-title" type="text" placeholder="Partner name..." /></h1>
+      <div class="meta">
+        <div class="meta-item">👤 Owner: <input type="text" id="meta-owner" class="cell-input" placeholder="–" style="width:140px" /></div>
+        <div class="meta-item">📅 Updated: <span id="meta-updated">–</span></div>
+      </div>
+    </div>
+
+    <!-- ── 1. Partner Overview ── -->
+    <div class="section" id="s1">
+      <div class="section-header" onclick="toggleSection('s1')">
+        <div class="section-num">1</div>
+        <div class="section-title">Partner Overview</div>
+        <div class="section-chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="kv-grid" id="overview-grid">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 2. Status ── -->
+    <div class="section" id="s2">
+      <div class="section-header" onclick="toggleSection('s2')">
+        <div class="section-num">2</div>
+        <div class="section-title">Status</div>
+        <div class="section-chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap:12px;" id="status-grid">
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 3. Contractual Milestones ── -->
+    <div class="section" id="s3">
+      <div class="section-header" onclick="toggleSection('s3')">
+        <div class="section-num">3</div>
+        <div class="section-title">Contractual Milestones</div>
+        <div class="section-chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <table class="data-table" id="milestones-table">
+          <thead>
+            <tr>
+              <th style="width:36px">#</th>
+              <th>Milestone</th>
+              <th style="width:130px">Deadline</th>
+              <th style="width:130px">Status</th>
+              <th style="width:32px"></th>
+            </tr>
+          </thead>
+          <tbody id="milestones-body"></tbody>
+        </table>
+        <button class="add-row-btn" onclick="addMilestone()">+ Add milestone</button>
+      </div>
+    </div>
+
+    <!-- ── 4. Onboarding Checklist ── -->
+    <div class="section" id="s4">
+      <div class="section-header" onclick="toggleSection('s4')">
+        <div class="section-num">4</div>
+        <div class="section-title">Onboarding Checklist</div>
+        <div class="section-chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <div class="progress-wrap" id="checklist-progress">
+          <div class="progress-label"><span>Completion</span><span id="progress-pct">0%</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th style="width:60px;text-align:center">Done</th>
+              <th>Notes</th>
+              <th style="width:32px"></th>
+            </tr>
+          </thead>
+          <tbody id="checklist-body"></tbody>
+        </table>
+        <button class="add-row-btn" onclick="addChecklistItem()">+ Add task</button>
+      </div>
+    </div>
+
+    <!-- ── 5. GTM Plan ── -->
+    <div class="section" id="s5">
+      <div class="section-header" onclick="toggleSection('s5')">
+        <div class="section-num">5</div>
+        <div class="section-title">GTM Plan</div>
+        <div class="section-chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Activity</th>
+              <th style="width:220px">Timeline &amp; Owner</th>
+              <th style="width:130px">Status</th>
+              <th style="width:32px"></th>
+            </tr>
+          </thead>
+          <tbody id="gtm-body"></tbody>
+        </table>
+        <button class="add-row-btn" onclick="addGTMItem()">+ Add activity</button>
+      </div>
+    </div>
+
+    <!-- ── 6. Call Log ── -->
+    <div class="section" id="s6">
+      <div class="section-header" onclick="toggleSection('s6')">
+        <div class="section-num">6</div>
+        <div class="section-title">Call Log</div>
+        <div class="section-chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:110px">Date</th>
+              <th>Topic</th>
+              <th>Notes</th>
+              <th style="width:120px">Owner</th>
+              <th style="width:32px"></th>
+            </tr>
+          </thead>
+          <tbody id="calllog-body"></tbody>
+        </table>
+        <button class="add-row-btn" onclick="addCallLog()">+ Add call</button>
+      </div>
+    </div>
+
+    <!-- ── 7. Notes ── -->
+    <div class="section" id="s7">
+      <div class="section-header" onclick="toggleSection('s7')">
+        <div class="section-num">7</div>
+        <div class="section-title">Notes</div>
+        <div class="section-chevron">▾</div>
+      </div>
+      <div class="section-body">
+        <textarea class="notes-area" id="notes-area" placeholder="Add any free-form context, follow-up items, or internal notes here…"></textarea>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// State
+// ─────────────────────────────────────────────────────────────────────────────
+let state = {
+  title: '',
+  owner: '',
+  overview: {
+    company: '', legalEntity: '', contact: '', telegram: '',
+    github: '', website: '', whatTheyDo: ''
+  },
+  status: {
+    partner: '', startDate: '', status: 'todo', statusOwner: '', lastUpdated: ''
+  },
+  milestones: [
+    {id:1,milestone:'',deadline:'',status:'todo'},
+    {id:2,milestone:'',deadline:'',status:'todo'},
+    {id:3,milestone:'',deadline:'',status:'todo'},
+  ],
+  checklist: [
+    {id:1,task:'Sign partnership agreement',done:false,notes:''},
+    {id:2,task:'Complete KYC / compliance check',done:false,notes:''},
+    {id:3,task:'Share technical integration docs',done:false,notes:''},
+    {id:4,task:'Provision testnet / mainnet access',done:false,notes:''},
+    {id:5,task:'Intro call with engineering team',done:false,notes:''},
+    {id:6,task:'Add to partner Slack / Telegram',done:false,notes:''},
+    {id:7,task:'Publish joint announcement',done:false,notes:''},
+  ],
+  gtm: [
+    {id:1,activity:'Co-authored blog post / announcement',timeline:'',status:'todo'},
+    {id:2,activity:'Social media amplification',timeline:'',status:'todo'},
+    {id:3,activity:'Conference / event co-presence',timeline:'',status:'todo'},
+    {id:4,activity:'Developer workshop or demo',timeline:'',status:'todo'},
+    {id:5,activity:'Case study / ecosystem spotlight',timeline:'',status:'todo'},
+  ],
+  calllog: [],
+  notes: ''
+};
+
+let gistId = null;
+let pat = null;
+let readOnly = false;
+let saveTimer = null;
+let nextId = 100;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Auth
+// ─────────────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('tab-new').classList.toggle('active', tab === 'new');
+  document.getElementById('tab-load').classList.toggle('active', tab === 'load');
+  document.getElementById('panel-new').style.display = tab === 'new' ? '' : 'none';
+  document.getElementById('panel-load').style.display = tab === 'load' ? '' : 'none';
+}
+
+async function createNew() {
+  pat = document.getElementById('pat-input').value.trim();
+  if (!pat) return toast('⚠ Enter a GitHub PAT first');
+  const name = document.getElementById('partner-name-input').value.trim() || 'New Partner';
+  state.title = name;
+  state.overview.company = name;
+  await initApp();
+  await saveToGist(true);
+}
+
+async function loadExisting() {
+  pat = document.getElementById('pat-input').value.trim();
+  gistId = document.getElementById('gist-id-input').value.trim();
+  if (!gistId) return toast('⚠ Enter a Gist ID');
+  readOnly = !pat;
+  await loadFromGist();
+  initApp();
+}
+
+async function loadReadOnly() {
+  gistId = document.getElementById('gist-id-input').value.trim();
+  if (!gistId) return toast('⚠ Enter a Gist ID');
+  pat = null; readOnly = true;
+  await loadFromGist();
+  initApp();
+}
+
+function logout() {
+  pat = null; gistId = null; readOnly = false;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Gist API
+// ─────────────────────────────────────────────────────────────────────────────
+async function saveToGist(isNew = false) {
+  if (readOnly || !pat) return;
+  setSaveState('saving');
+  try {
+    const body = JSON.stringify({ description: `Walrus Partner Onboarding: ${state.title}`, public: false, files: { 'onboarding.json': { content: JSON.stringify(state, null, 2) } } });
+    let url = 'https://api.github.com/gists';
+    let method = 'POST';
+    if (!isNew && gistId) { url += '/' + gistId; method = 'PATCH'; }
+    const res = await fetch(url, { method, headers: { Authorization: 'token ' + pat, 'Content-Type': 'application/json' }, body });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    gistId = data.id;
+    updateGistBanner(data.html_url);
+    setSaveState('saved');
+    state._lastSaved = new Date().toISOString();
+  } catch (e) {
+    setSaveState('error');
+    toast('❌ Save failed: ' + e.message);
+  }
+}
+
+async function loadFromGist() {
+  toast('⏳ Loading…');
+  try {
+    const headers = pat ? { Authorization: 'token ' + pat } : {};
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, { headers });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const content = data.files['onboarding.json']?.content;
+    if (content) state = JSON.parse(content);
+    updateGistBanner(data.html_url);
+    toast('✅ Loaded');
+  } catch (e) {
+    toast('❌ Load failed: ' + e.message);
+  }
+}
+
+function updateGistBanner(url) {
+  document.getElementById('gist-banner').style.display = 'flex';
+  const link = document.getElementById('gist-link');
+  link.href = url;
+  link.textContent = gistId;
+  document.getElementById('readonly-badge').style.display = readOnly ? '' : 'none';
+}
+
+function scheduleSave() {
+  if (readOnly) return;
+  setSaveState('saving');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveToGist(false), 1500);
+}
+
+function setSaveState(s) {
+  const dot = document.getElementById('save-dot');
+  const lbl = document.getElementById('save-label');
+  dot.className = 'save-dot ' + s;
+  lbl.textContent = s === 'saving' ? 'Saving…' : s === 'saved' ? 'Saved' : s === 'error' ? 'Error' : '';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// App init & render
+// ─────────────────────────────────────────────────────────────────────────────
+function initApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  renderAll();
+  if (!readOnly) {
+    document.querySelectorAll('.cell-input, .kv-input, .editable-title, .notes-area').forEach(el => {
+      el.addEventListener('input', scheduleSave);
+    });
+  }
+}
+
+function renderAll() {
+  renderHeader();
+  renderOverview();
+  renderStatus();
+  renderMilestones();
+  renderChecklist();
+  renderGTM();
+  renderCallLog();
+  document.getElementById('notes-area').value = state.notes || '';
+  if (!readOnly) {
+    document.getElementById('notes-area').addEventListener('input', e => { state.notes = e.target.value; scheduleSave(); });
+  } else {
+    document.querySelectorAll('input,textarea,select,button.add-row-btn').forEach(el => el.disabled = true);
+    document.querySelectorAll('.row-del,.check').forEach(el => el.style.pointerEvents = 'none');
+  }
+  if (gistId) document.getElementById('gist-banner').style.display = 'flex';
+}
+
+function renderHeader() {
+  const titleEl = document.getElementById('doc-title');
+  titleEl.value = state.title || '';
+  titleEl.oninput = e => { state.title = e.target.value; document.getElementById('topbar-title').innerHTML = `<strong>${e.target.value}</strong>`; scheduleSave(); };
+  document.getElementById('topbar-title').innerHTML = `<strong>${state.title || 'Untitled'}</strong>`;
+  const ownerEl = document.getElementById('meta-owner');
+  ownerEl.value = state.owner || '';
+  ownerEl.oninput = e => { state.owner = e.target.value; scheduleSave(); };
+  document.getElementById('meta-updated').textContent = state._lastSaved ? new Date(state._lastSaved).toLocaleDateString() : 'Draft';
+}
+
+// ── Overview ──
+const overviewKeys = [
+  ['company','Company'],['legalEntity','Legal Entity'],['contact','Contact'],
+  ['telegram','Telegram'],['github','GitHub'],['website','Website'],['whatTheyDo','What they do']
+];
+function renderOverview() {
+  const grid = document.getElementById('overview-grid');
+  grid.innerHTML = overviewKeys.map(([k,label]) => `
+    <div class="kv-key">${label}</div>
+    <div class="kv-val"><input class="kv-input" data-key="${k}" value="${esc(state.overview[k]||'')}" placeholder="–" /></div>
+  `).join('');
+  grid.querySelectorAll('.kv-input').forEach(el => {
+    el.addEventListener('input', e => { state.overview[e.target.dataset.key] = e.target.value; scheduleSave(); });
+  });
+}
+
+// ── Status ──
+const statusOptions = [
+  ['todo','Not Started','badge-todo'],
+  ['progress','In Progress','badge-progress'],
+  ['done','Done','badge-done'],
+  ['blocked','Blocked','badge-blocked'],
+  ['pending','Pending','badge-pending'],
+];
+function statusBadge(val) {
+  const opt = statusOptions.find(o=>o[0]===val) || statusOptions[0];
+  return `<span class="badge ${opt[2]}">${opt[1]}</span>`;
+}
+
+function renderStatus() {
+  const grid = document.getElementById('status-grid');
+  const s = state.status;
+  grid.innerHTML = `
+    ${statusCard('partner','Partner',s.partner,'text')}
+    ${statusCard('startDate','Start Date',s.startDate,'date')}
+    ${statusCard('status','Status',s.status,'status')}
+    ${statusCard('statusOwner','Owner',s.statusOwner,'text')}
+    ${statusCard('lastUpdated','Last Updated',s.lastUpdated,'date')}
+  `;
+  grid.querySelectorAll('[data-skey]').forEach(el => {
+    el.addEventListener('input', e => { state.status[e.target.dataset.skey] = e.target.value; scheduleSave(); });
+    el.addEventListener('change', e => { state.status[e.target.dataset.skey] = e.target.value; scheduleSave(); });
+  });
+}
+
+function statusCard(key, label, val, type) {
+  let input = '';
+  if (type === 'status') {
+    input = `<select class="status-select" data-skey="${key}">${statusOptions.map(o=>`<option value="${o[0]}"${val===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+  } else if (type === 'date') {
+    input = `<input type="date" data-skey="${key}" value="${val||''}" class="cell-input" style="width:100%" />`;
+  } else {
+    input = `<input type="text" data-skey="${key}" value="${esc(val||'')}" placeholder="–" class="cell-input" style="width:100%" />`;
+  }
+  return `<div style="background:var(--surface2);border-radius:8px;padding:10px 12px">
+    <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">${label}</div>
+    ${input}
+  </div>`;
+}
+
+// ── Milestones ──
+function renderMilestones() {
+  const tbody = document.getElementById('milestones-body');
+  tbody.innerHTML = (state.milestones||[]).map((m,i) => `
+    <tr data-id="${m.id}">
+      <td style="color:var(--text-muted);padding-left:12px">${i+1}</td>
+      <td><input class="cell-input" data-field="milestone" value="${esc(m.milestone)}" placeholder="Milestone description…" /></td>
+      <td><input type="date" class="cell-input" data-field="deadline" value="${m.deadline||''}" /></td>
+      <td><select class="status-select" data-field="status">${statusOptions.map(o=>`<option value="${o[0]}"${m.status===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></td>
+      <td><div class="row-actions"><button class="row-del" onclick="deleteRow('milestones',${m.id})">✕</button></div></td>
+    </tr>
+  `).join('');
+  bindTableEvents(tbody, 'milestones');
+}
+
+function addMilestone() {
+  state.milestones.push({id:nextId++,milestone:'',deadline:'',status:'todo'});
+  renderMilestones(); scheduleSave();
+}
+
+// ── Checklist ──
+function renderChecklist() {
+  const tbody = document.getElementById('checklist-body');
+  tbody.innerHTML = (state.checklist||[]).map(c => `
+    <tr data-id="${c.id}">
+      <td><input class="cell-input" data-field="task" value="${esc(c.task)}" placeholder="Task…" /></td>
+      <td><div class="check-wrap"><div class="check${c.done?' checked':''}" onclick="toggleCheck(${c.id})"></div></div></td>
+      <td><input class="cell-input" data-field="notes" value="${esc(c.notes)}" placeholder="Notes…" /></td>
+      <td><div class="row-actions"><button class="row-del" onclick="deleteRow('checklist',${c.id})">✕</button></div></td>
+    </tr>
+  `).join('');
+  bindTableEvents(tbody, 'checklist');
+  updateProgress();
+}
+
+function addChecklistItem() {
+  state.checklist.push({id:nextId++,task:'',done:false,notes:''});
+  renderChecklist(); scheduleSave();
+}
+
+function toggleCheck(id) {
+  if (readOnly) return;
+  const item = state.checklist.find(c=>c.id===id);
+  if (item) { item.done = !item.done; renderChecklist(); scheduleSave(); }
+}
+
+function updateProgress() {
+  const total = state.checklist.length;
+  const done = state.checklist.filter(c=>c.done).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progress-pct').textContent = `${done}/${total} (${pct}%)`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ── GTM ──
+function renderGTM() {
+  const tbody = document.getElementById('gtm-body');
+  tbody.innerHTML = (state.gtm||[]).map(g => `
+    <tr data-id="${g.id}">
+      <td><input class="cell-input" data-field="activity" value="${esc(g.activity)}" placeholder="Activity…" /></td>
+      <td><input class="cell-input" data-field="timeline" value="${esc(g.timeline)}" placeholder="Q3 2025 · @owner" /></td>
+      <td><select class="status-select" data-field="status">${statusOptions.map(o=>`<option value="${o[0]}"${g.status===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></td>
+      <td><div class="row-actions"><button class="row-del" onclick="deleteRow('gtm',${g.id})">✕</button></div></td>
+    </tr>
+  `).join('');
+  bindTableEvents(tbody, 'gtm');
+}
+
+function addGTMItem() {
+  state.gtm.push({id:nextId++,activity:'',timeline:'',status:'todo'});
+  renderGTM(); scheduleSave();
+}
+
+// ── Call Log ──
+function renderCallLog() {
+  const tbody = document.getElementById('calllog-body');
+  tbody.innerHTML = (state.calllog||[]).map(c => `
+    <tr data-id="${c.id}">
+      <td><input type="date" class="cell-input" data-field="date" value="${c.date||''}" /></td>
+      <td><input class="cell-input" data-field="topic" value="${esc(c.topic)}" placeholder="Topic…" /></td>
+      <td><input class="cell-input" data-field="notes" value="${esc(c.notes)}" placeholder="Notes…" /></td>
+      <td><input class="cell-input" data-field="owner" value="${esc(c.owner)}" placeholder="@person" /></td>
+      <td><div class="row-actions"><button class="row-del" onclick="deleteRow('calllog',${c.id})">✕</button></div></td>
+    </tr>
+  `).join('');
+  bindTableEvents(tbody, 'calllog');
+}
+
+function addCallLog() {
+  state.calllog.push({id:nextId++,date:'',topic:'',notes:'',owner:''});
+  renderCallLog(); scheduleSave();
+}
+
+// ── Shared table event binding ──
+function bindTableEvents(tbody, arrayName) {
+  tbody.querySelectorAll('input.cell-input, select.status-select').forEach(el => {
+    const handler = e => {
+      const row = e.target.closest('tr');
+      const id = parseInt(row.dataset.id);
+      const field = e.target.dataset.field;
+      const item = state[arrayName].find(i=>i.id===id);
+      if (item) { item[field] = e.target.value; scheduleSave(); }
+    };
+    el.addEventListener('input', handler);
+    el.addEventListener('change', handler);
+  });
+}
+
+function deleteRow(arrayName, id) {
+  state[arrayName] = state[arrayName].filter(i=>i.id!==id);
+  if (arrayName === 'milestones') renderMilestones();
+  else if (arrayName === 'checklist') renderChecklist();
+  else if (arrayName === 'gtm') renderGTM();
+  else if (arrayName === 'calllog') renderCallLog();
+  scheduleSave();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Sections collapse
+// ─────────────────────────────────────────────────────────────────────────────
+function toggleSection(id) {
+  document.getElementById(id).classList.toggle('collapsed');
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Utilities
+// ─────────────────────────────────────────────────────────────────────────────
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function toast(msg, duration = 3000) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), duration);
+}
+
+function copyShareLink() {
+  if (!gistId) return toast('⚠ Save first to get a shareable link');
+  const url = `${location.origin}${location.pathname}#gist=${gistId}`;
+  navigator.clipboard.writeText(url).then(() => toast('🔗 Link copied!'));
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `walrus-onboarding-${(state.title||'export').toLowerCase().replace(/\s+/g,'-')}.json`;
+  a.click();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// URL hash auto-load
+// ─────────────────────────────────────────────────────────────────────────────
+(function() {
+  const hash = location.hash;
+  const match = hash.match(/[#&]gist=([a-z0-9]+)/);
+  if (match) {
+    gistId = match[1];
+    document.getElementById('gist-id-input').value = gistId;
+    switchTab('load');
+  }
+})();
+</script>
+</body>
+</html>
